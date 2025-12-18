@@ -8,11 +8,13 @@ const cacheDOM = (function () {
   };
 })();
 
-const autoShuffleImg = (imgContainer, imgNavDotContainer, interval) => {
+const shuffleInterval = (imgContainer, imgNavDotContainer, interval) => {
   return setInterval(() => {
     showNextImg(imgContainer, imgNavDotContainer);
   }, interval);
 };
+
+let myShuffleInterval;
 
 const initImgCarousels = (function () {
   for (let i = 0; i < cacheDOM.imgCarousels.length; i++) {
@@ -22,13 +24,13 @@ const initImgCarousels = (function () {
     const imgContainer = imgCarousel.querySelector(".img-carousel-container");
     const imgNavDotContainer = imgCarousel.querySelector(".img-nav-dots");
 
-    const intervalID = autoShuffleImg(imgContainer, imgNavDotContainer, 5000);
+    myShuffleInterval = shuffleInterval(imgContainer, imgNavDotContainer, 5000);
 
     imgPrevBtn.addEventListener("click", () =>
-      showPrevImg(imgContainer, imgNavDotContainer, intervalID)
+      showPrevImg(imgContainer, imgNavDotContainer)
     );
     imgNextBtn.addEventListener("click", () =>
-      showNextImg(imgContainer, imgNavDotContainer, intervalID)
+      showNextImg(imgContainer, imgNavDotContainer)
     );
 
     for (let j = 0; j < imgContainer.childElementCount; j++) {
@@ -43,15 +45,13 @@ const initImgCarousels = (function () {
       imgNavDotContainer.appendChild(navDot);
 
       navDot.addEventListener("click", () =>
-        showImgByIndex(imgContainer, imgNavDotContainer, intervalID, j)
+        showImgByIndex(imgContainer, imgNavDotContainer, j)
       );
     }
   }
 })();
 
-const showPrevImg = (imgContainer, imgNavDotContainer, intervalID) => {
-  clearInterval(intervalID);
-
+const showPrevImg = (imgContainer, imgNavDotContainer) => {
   imgContainer.children[currentImgIndex].classList.add("hidden");
   imgNavDotContainer.children[currentImgIndex].dataset.active = "false";
 
@@ -63,11 +63,12 @@ const showPrevImg = (imgContainer, imgNavDotContainer, intervalID) => {
 
   imgContainer.children[currentImgIndex].classList.remove("hidden");
   imgNavDotContainer.children[currentImgIndex].dataset.active = "true";
+
+  clearInterval(myShuffleInterval);
+  myShuffleInterval = shuffleInterval(imgContainer, imgNavDotContainer, 5000);
 };
 
-const showNextImg = (imgContainer, imgNavDotContainer, intervalID) => {
-  clearInterval(intervalID);
-
+const showNextImg = (imgContainer, imgNavDotContainer) => {
   imgContainer.children[currentImgIndex].classList.add("hidden");
   imgNavDotContainer.children[currentImgIndex].dataset.active = "false";
 
@@ -79,16 +80,12 @@ const showNextImg = (imgContainer, imgNavDotContainer, intervalID) => {
 
   imgContainer.children[currentImgIndex].classList.remove("hidden");
   imgNavDotContainer.children[currentImgIndex].dataset.active = "true";
+
+  clearInterval(myShuffleInterval);
+  myShuffleInterval = shuffleInterval(imgContainer, imgNavDotContainer, 5000);
 };
 
-const showImgByIndex = (
-  imgContainer,
-  imgNavDotContainer,
-  intervalID,
-  imgIndex
-) => {
-  clearInterval(intervalID);
-
+const showImgByIndex = (imgContainer, imgNavDotContainer, imgIndex) => {
   if (imgIndex < 0 || imgIndex >= imgContainer.childElementCount) return;
 
   imgContainer.children[currentImgIndex].classList.add("hidden");
@@ -98,4 +95,7 @@ const showImgByIndex = (
   imgNavDotContainer.children[imgIndex].dataset.active = "true";
 
   currentImgIndex = imgIndex;
+
+  clearInterval(myShuffleInterval);
+  myShuffleInterval = shuffleInterval(imgContainer, imgNavDotContainer, 5000);
 };
